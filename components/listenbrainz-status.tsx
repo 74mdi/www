@@ -3,27 +3,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-type LastFmText = {
-  '#text'?: string
+type ListenBrainzTrack = {
+  nowPlaying: boolean
+  title: string
+  album: string
+  artist: string
+  coverUrl: string | null
+  listenedAt: number | null
 }
 
-type LastFmImage = {
-  '#text'?: string
-  size?: string
-}
-
-type LastFmTrackPayload = {
-  '@attr'?: {
-    nowplaying?: string
-  }
-  album?: LastFmText
-  artist?: LastFmText
-  image?: LastFmImage[]
-  name?: string
-}
-
-type LastFmResponse = {
-  track?: LastFmTrackPayload
+type ListenBrainzResponse = {
+  track?: ListenBrainzTrack | null
   error?: string
   stale?: boolean
 }
@@ -36,63 +26,31 @@ type TrackSnapshot = {
   coverUrl: string | null
 }
 
-const LAST_FM_ENDPOINT = '/api/lastfm/latest'
+const LISTENBRAINZ_ENDPOINT = '/api/listenbrainz/latest'
 const VISIBLE_POLL_MS = 3000
 const HIDDEN_POLL_MS = 30000
 const REQUEST_TIMEOUT_MS = 4500
 const MAX_FAILURE_BACKOFF_MS = 120000
 const PREVIEW_GAP_PX = 8
 const PREVIEW_MARGIN_PX = 8
-const LASTFM_EMPTY_COVER_HASH = '2a96cbd8b46e442fc41c2b86b821562f'
-
-function cleanText(value: string | undefined): string {
-  return value?.trim() ?? ''
-}
-
 function isHttpUrl(value: string | undefined): value is string {
   if (!value) return false
   return value.startsWith('https://') || value.startsWith('http://')
 }
 
-function isPlaceholderCoverUrl(value: string): boolean {
-  try {
-    const url = new URL(value)
-    return url.pathname.includes(LASTFM_EMPTY_COVER_HASH)
-  } catch {
-    return value.includes(LASTFM_EMPTY_COVER_HASH)
-  }
-}
-
-function pickCoverUrl(images: LastFmImage[] | undefined): string | null {
-  if (!images || images.length === 0) return null
-
-  const preferredSizes = ['extralarge', 'large', 'medium', 'small']
-  for (const size of preferredSizes) {
-    const image = images.find((item) => item.size === size)
-    const url = image?.['#text']
-    if (isHttpUrl(url) && !isPlaceholderCoverUrl(url)) return url
-  }
-
-  const fallback = images.find((item) => {
-    const url = item['#text']
-    return isHttpUrl(url) && !isPlaceholderCoverUrl(url)
-  })
-  return fallback?.['#text'] ?? null
-}
-
-function normalizeTrack(payload: LastFmResponse): TrackSnapshot | null {
+function normalizeTrack(payload: ListenBrainzResponse): TrackSnapshot | null {
   const rawTrack = payload.track
   if (!rawTrack) return null
 
-  const title = cleanText(rawTrack.name)
+  const title = rawTrack.title.trim()
   if (!title) return null
 
   return {
-    isNowPlaying: rawTrack['@attr']?.nowplaying === 'true',
+    isNowPlaying: rawTrack.nowPlaying,
     title,
-    album: cleanText(rawTrack.album?.['#text']),
-    artist: cleanText(rawTrack.artist?.['#text']),
-    coverUrl: pickCoverUrl(rawTrack.image),
+    album: rawTrack.album,
+    artist: rawTrack.artist,
+    coverUrl: rawTrack.coverUrl && isHttpUrl(rawTrack.coverUrl) ? rawTrack.coverUrl : null,
   }
 }
 
@@ -105,7 +63,7 @@ async function fetchTrack(signal: AbortSignal): Promise<{
   error: string | null
 }> {
   try {
-    const requestUrl = `${LAST_FM_ENDPOINT}?_=${Date.now()}`
+    const requestUrl = `${LISTENBRAINZ_ENDPOINT}?_=${Date.now()}`
     const response = await fetch(requestUrl, {
       method: 'GET',
       cache: 'no-store',
@@ -118,7 +76,7 @@ async function fetchTrack(signal: AbortSignal): Promise<{
     if (!response.ok) {
       let serverError = ''
       try {
-        const payload = (await response.json()) as LastFmResponse
+        const payload = (await response.json()) as ListenBrainzResponse
         serverError = payload.error?.trim() ?? ''
       } catch {
         serverError = ''
@@ -126,36 +84,36 @@ async function fetchTrack(signal: AbortSignal): Promise<{
       return {
         track: null,
         error:
-          serverError || `Last.fm request failed (${response.status}).`,
+          serverError || `ListenBrainz request failed (${response.status}).`,
       }
     }
 
-    const payload = (await response.json()) as LastFmResponse
+    const payload = (await response.json()) as ListenBrainzResponse
     const track = normalizeTrack(payload)
 
     if (!track) {
       return {
         track: null,
-        error: payload.error || 'No playable track found from Last.fm.',
+        error: payload.error || 'No playable track found from ListenBrainz.',
       }
     }
 
     return { track, error: null }
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') {
-      return { track: null, error: 'Last.fm request timed out.' }
+      return { track: null, error: 'ListenBrainz request timed out.' }
     }
 
-    return { track: null, error: 'Unable to reach Last.fm right now.' }
+    return { track: null, error: 'Unable to reach ListenBrainz right now.' }
   }
 }
 
-export function LastFmStatus() {
+export function ListenBrainzStatus() {
   const [track, setTrack] = useState<TrackSnapshot | null>(null)
   const [showDetails, setShowDetails] = useState(false)
   const [showCoverPreview, setShowCoverPreview] = useState(false)
   const [coverLoadFailed, setCoverLoadFailed] = useState(false)
-  const [statusText, setStatusText] = useState('Loading Last.fm status...')
+  const [statusText, setStatusText] = useState('Loading ListenBrainz status...')
   const [previewPosition, setPreviewPosition] = useState({ left: 0, top: 0 })
   const signatureRef = useRef<string>('')
   const coverButtonRef = useRef<HTMLButtonElement | null>(null)
@@ -212,7 +170,7 @@ export function LastFmStatus() {
         setStatusText('')
       } else {
         failureCount += 1
-        setStatusText(error ?? 'Last.fm activity unavailable.')
+        setStatusText(error ?? 'ListenBrainz activity unavailable.')
       }
 
       const baseDelay = getBaseDelay()
@@ -321,7 +279,7 @@ export function LastFmStatus() {
               className='block rounded-[3px] focus-visible:outline focus-visible:outline-rurikon-400 focus-visible:rounded-[3px] focus-visible:outline-offset-1 focus-visible:outline-dotted'
               aria-label='Toggle album cover preview'
               aria-expanded={showCoverPreview}
-              aria-controls='lastfm-cover-preview'
+              aria-controls='listenbrainz-cover-preview'
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -346,7 +304,7 @@ export function LastFmStatus() {
             onClick={() => setShowDetails((prev) => !prev)}
             className='min-w-0 flex-1 text-left decoration-from-font underline underline-offset-2 decoration-rurikon-300 hover:decoration-rurikon-600 focus-visible:outline focus-visible:outline-rurikon-400 focus-visible:rounded-xs focus-visible:outline-offset-1 focus-visible:outline-dotted'
             aria-expanded={showDetails}
-            aria-controls='lastfm-track-details'
+            aria-controls='listenbrainz-track-details'
           >
             <span className='mr-1'>{statePrefix}</span>
             <strong
@@ -362,7 +320,7 @@ export function LastFmStatus() {
       </div>
 
       {track && showDetails ? (
-        <div id='lastfm-track-details' className='mt-2 text-sm text-rurikon-400'>
+        <div id='listenbrainz-track-details' className='mt-2 text-sm text-rurikon-400'>
           <p className='m-0 [overflow-wrap:anywhere]'>
             album: <span className='text-rurikon-600'>{track.album || 'unknown'}</span>
           </p>
@@ -380,7 +338,7 @@ export function LastFmStatus() {
             >
               <div
                 ref={coverPreviewRef}
-                id='lastfm-cover-preview'
+                id='listenbrainz-cover-preview'
                 className={`absolute origin-top-left transition-all duration-200 ease-out ${showCoverPreview ? 'pointer-events-auto opacity-100 scale-100 translate-y-0' : 'pointer-events-none opacity-0 scale-95 -translate-y-1'}`}
                 style={{
                   left: `${previewPosition.left}px`,

@@ -2,10 +2,10 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import AlbumCover from '@/app/mh/album-cover'
-import { getListeningHistory } from '@/app/_lib/lastfm-history'
+import { getListeningHistory } from '@/app/_lib/listenbrainz-history'
 
 const title = 'Listening history'
-const description = 'Recently played tracks from Last.fm.'
+const description = 'Recently played tracks from ListenBrainz.'
 
 export const metadata: Metadata = {
   title,
@@ -29,7 +29,7 @@ export default async function ListeningHistoryPage() {
         <h1 className='m-0 text-[1.55rem] leading-[1.15] font-semibold text-rurikon-700 sm:text-[1.78rem]'>
           Listening history
         </h1>
-        <p className='text-rurikon-400'>Recently played on Last.fm.</p>
+        <p className='text-rurikon-400'>Recently played on ListenBrainz.</p>
         <Link href='/top' className='inline-block text-sm text-rurikon-400 underline decoration-rurikon-200 underline-offset-2 hover:text-rurikon-600'>
           Top music
         </Link>

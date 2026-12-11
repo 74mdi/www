@@ -68,7 +68,7 @@ export default function AlbumCover({ src, title }: AlbumCoverProps) {
         aria-expanded={isOpen}
         onClick={() => setIsOpen((open) => !open)}
       >
-        {/* Last.fm image URLs use multiple CDN hosts, as on the home page. */}
+        {/* Cover Art Archive image URLs may use multiple CDN hosts. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}

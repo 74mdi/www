@@ -4,12 +4,12 @@
 
 ## Pages
 
-- [Home](https://7amdi.vercel.app/): About 7amdi, social links, and current Last.fm status.
+- [Home](https://7amdi.vercel.app/): About 7amdi, social links, and current ListenBrainz status.
 - [Thoughts](https://7amdi.vercel.app/thoughts): Articles and notes on programming, design, and experiments.
 - [Gallery](https://7amdi.vercel.app/gallery): Personal photography.
 - [Guestbook](https://7amdi.vercel.app/guestbook): Messages left by visitors.
-- [Listening history](https://7amdi.vercel.app/mh): Recently played tracks from Last.fm.
-- [Top music](https://7amdi.vercel.app/top): Top tracks, artists, and albums with selectable Last.fm time ranges.
+- [Listening history](https://7amdi.vercel.app/mh): Recently played tracks from ListenBrainz.
+- [Top music](https://7amdi.vercel.app/top): Top tracks, artists, and albums with selectable ListenBrainz time ranges.
 
 ## Profiles
 
