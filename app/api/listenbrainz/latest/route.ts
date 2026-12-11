@@ -65,6 +65,8 @@ function normalizeListen(
   listen: ListenBrainzListen | undefined,
   nowPlaying: boolean,
 ): TrackPayload | null {
+  if (!listen) return null
+
   const metadata = listen?.track_metadata
   const title = metadata?.track_name?.trim()
   if (!title) return null
@@ -73,8 +75,8 @@ function normalizeListen(
   return {
     nowPlaying,
     title,
-    album: metadata.release_name?.trim() ?? '',
-    artist: metadata.artist_name?.trim() ?? '',
+    album: metadata?.release_name?.trim() ?? '',
+    artist: metadata?.artist_name?.trim() ?? '',
     coverUrl: coverUrl(listen),
     listenedAt:
       !nowPlaying && Number.isFinite(listenedAt) && listenedAt > 0

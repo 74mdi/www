@@ -239,8 +239,8 @@ function normalizeHistoryListen(
 
   return {
     title,
-    artist: metadata.artist_name?.trim() || 'Unknown artist',
-    album: metadata.release_name?.trim() || '',
+    artist: metadata?.artist_name?.trim() || 'Unknown artist',
+    album: metadata?.release_name?.trim() || '',
     cover: listenCoverUrl(listen),
     timestamp:
       !nowPlaying && Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : null,
