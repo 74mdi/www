@@ -26,3 +26,9 @@ Use `.env.example` as the template for local setup.
 
 - Set `NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS=1` to render the analytics script.
 - Keep it `0` (or unset) to disable analytics script injection.
+
+## Helpers
+
+- [Copilot](https://github.com/apps/copilot-swe-agent) - coding assistance
+- [conew-app\[bot\]](https://github.com/apps/conew-app) - Quran feature contribution
+- [vercel\[bot\]](https://github.com/apps/vercel) - Vercel Speed Insights setup
