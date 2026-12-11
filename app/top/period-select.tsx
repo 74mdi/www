@@ -4,15 +4,15 @@ import { ChevronDownIcon } from '@heroicons/react/20/solid'
 import { useRouter } from 'next/navigation'
 import { useTransition } from 'react'
 
-import type { ListeningPeriod } from '@/app/_lib/lastfm-history'
+import type { ListeningPeriod } from '@/app/_lib/listenbrainz-history'
 
 const PERIODS: Array<{ value: ListeningPeriod; label: string }> = [
-  { value: 'overall', label: 'All time' },
-  { value: '7day', label: 'Last 7 days' },
-  { value: '1month', label: 'Last month' },
-  { value: '3month', label: 'Last 3 months' },
-  { value: '6month', label: 'Last 6 months' },
-  { value: '12month', label: 'Last 12 months' },
+  { value: 'all_time', label: 'All time' },
+  { value: 'this_week', label: 'This week' },
+  { value: 'this_month', label: 'This month' },
+  { value: 'this_quarter', label: 'This quarter' },
+  { value: 'this_90_days', label: 'Last 90 days' },
+  { value: 'this_year', label: 'This year' },
 ]
 
 export default function PeriodSelect({ value }: { value: ListeningPeriod }) {

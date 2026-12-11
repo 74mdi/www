@@ -1,13 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-import { getListeningCharts, type ListeningPeriod } from '@/app/_lib/lastfm-history'
+import { getListeningCharts, type ListeningPeriod } from '@/app/_lib/listenbrainz-history'
 import CoverPreview from '@/app/top/cover-preview'
 import PeriodSelect from '@/app/top/period-select'
 
 const title = 'Top music'
-const description = 'Top tracks, artists, and albums from Last.fm.'
-const PERIODS = new Set<ListeningPeriod>(['overall', '7day', '1month', '3month', '6month', '12month'])
+const description = 'Top tracks, artists, and albums from ListenBrainz.'
+const PERIODS = new Set<ListeningPeriod>(['all_time', 'this_week', 'this_month', 'this_quarter', 'this_90_days', 'this_year'])
 
 export const metadata: Metadata = {
   title,
@@ -55,12 +55,12 @@ export default async function TopMusicPage({
   const params = await searchParams
   const period = PERIODS.has(params.period as ListeningPeriod)
     ? (params.period as ListeningPeriod)
-    : 'overall'
+    : 'all_time'
   const { tracks, artists, albums, moreArtistsUrl } = await getListeningCharts(period)
   const artistTiles = artists.slice(0, 5)
   const artistCovers = new Map(artistTiles.map((artist) => [artist.name.trim().toLocaleLowerCase(), artist.cover]))
-  const username = process.env.LASTFM_USERNAME?.trim() || 'khrya'
-  const profileUrl = `https://www.last.fm/user/${encodeURIComponent(username)}`
+  const username = '7amdi'
+  const profileUrl = `https://listenbrainz.org/user/${username}/`
 
   return (
     <section className='space-y-8'>
@@ -144,7 +144,7 @@ export default async function TopMusicPage({
       </section>
 
       <p className='m-0 text-xs text-rurikon-300'>
-        Source: <a href={profileUrl} target='_blank' rel='noopener noreferrer' className='underline decoration-rurikon-200 underline-offset-2 hover:text-rurikon-500'>Last.fm · {username}</a>
+        Source: <a href={profileUrl} target='_blank' rel='noopener noreferrer' className='underline decoration-rurikon-200 underline-offset-2 hover:text-rurikon-500'>ListenBrainz · {username}</a>
         <span aria-hidden='true'> · </span>
         <Link href='/mh' className='underline decoration-rurikon-200 underline-offset-2 hover:text-rurikon-500'>Listening history</Link>
       </p>
