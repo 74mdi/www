@@ -14,13 +14,11 @@
   - `TELEGRAM_CHAT_ID`
   - `DISCORD_WEBHOOK_URL`
 
-## Last.fm Status
+## ListenBrainz
 
-- API route: `/api/lastfm/latest`
-- Required env vars:
-  - `LASTFM_API_KEY`
-- Optional env vars:
-  - `LASTFM_USERNAME` (defaults to `khrya`)
+- Public data is fetched from ListenBrainz for user `7amdi`; no API key is required.
+- API route: `/api/listenbrainz/latest`
+- `/top` shows artist, recording, and release stats; `/mh` shows recent listens.
 
 Use `.env.example` as the template for local setup.
 

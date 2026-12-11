@@ -8,7 +8,7 @@ import {
 } from '@/app/_lib/seo'
 import { AboutAge } from '@/components/about-age'
 import EmailLink from '@/components/email-link'
-import { HomeLastFm } from '@/components/home-lastfm'
+import { HomeListenBrainz } from '@/components/home-listenbrainz'
 import StructuredData from '@/components/structured-data'
 
 export const metadata: Metadata = {
@@ -62,7 +62,7 @@ export default function Page() {
         7amdi
       </h1>
 
-      <HomeLastFm />
+      <HomeListenBrainz />
 
       <p className='mt-5 max-w-prose text-rurikon-500'>
         personal website dyl 7amdi. kankteb (kdob) ikhan ela web development,
